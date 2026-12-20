@@ -89,7 +89,8 @@
 .stApp [class*="st-key-evidence_"] [data-testid=stText]:last-child {color:var(--muted)}
 .stApp .st-key-questions {counter-reset:q;gap:0}
 .stApp .st-key-questions [data-testid=stText] {display:flex; gap:14px; align-items:baseline; padding:14px 0; border-top:1px solid var(--line)}
-.stApp .st-key-questions [data-testid=stText]:before {counter-increment:q;content:counter(q,decimal-leading-zero);font-size:14px;color:var(--accent);font-weight:650}
+.stApp .st-key-questions [data-testid=stText]:before {
+    counter-increment: q;    content: counter(q, decimal-leading-zero);    font-size: 14px;    color: var(--accent);    font-weight: 650;    white-space: nowrap;    flex-shrink: 0;    min-width: 24px;}
 .stApp .stSpinner {padding:12px; background:var(--wash); border-radius:10px}
 @media(max-width:980px) {
   .stApp .stMainBlockContainer {padding:28px 18px}
