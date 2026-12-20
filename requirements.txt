@@ -1,0 +1,9 @@
+# Exact direct dependencies verified in the existing Python 3.14.2 environment.
+# Transitive dependencies are not locked.
+streamlit==1.68.0
+google-genai==3.12.0
+scikit-learn==1.10.0
+pypdf==7.4.2
+Pillow==13.0.0
+pydantic==2.14.4
+pytest==9.2.0

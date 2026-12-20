@@ -1,0 +1,11 @@
+.venv/
+.env
+.streamlit/secrets.toml
+__pycache__/
+.pytest_cache/
+*.pyc
+.env.*
+!.env.example
+.coverage
+htmlcov/
+*.log
