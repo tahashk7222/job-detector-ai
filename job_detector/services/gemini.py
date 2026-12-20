@@ -4,6 +4,9 @@ from contextlib import contextmanager
 from io import BytesIO
 import json
 import logging
+import socket
+import ssl
+import time
 
 from google import genai
 from google.genai import errors, types
@@ -15,10 +18,35 @@ from job_detector.models.health import ConnectivityResponse
 
 logging.getLogger("google_genai").setLevel(logging.ERROR)
 logging.getLogger("httpx").setLevel(logging.WARNING)
+logging.getLogger("httpx2").setLevel(logging.WARNING)
 
 
 class GeminiCheckError(RuntimeError):
     """A safe diagnostic that never includes provider bodies or credentials."""
+
+
+def _diagnostic(exc: Exception) -> str:
+    """Inspect nested SDK transport errors without exposing URLs or request data."""
+    fallback = "Gemini client error. Check the SDK and request configuration."
+    cause = exc
+    for _ in range(8):
+        if cause is None:
+            break
+        if isinstance(cause, ssl.SSLError):
+            return "Gemini TLS connection failed. Check the server certificate trust settings."
+        if isinstance(cause, socket.gaierror):
+            return "Gemini DNS lookup failed. Check name resolution on the Streamlit server."
+        if isinstance(cause, PermissionError) or getattr(cause, "winerror", None) == 10013:
+            detail = "WinError 10013" if getattr(cause, "winerror", None) == 10013 else "PermissionError"
+            return f"Gemini connection blocked ({detail}). Check outbound HTTPS permissions for the Streamlit process."
+        # google-genai may wrap the OS error in either HTTP transport.
+        kind = type(cause).__name__
+        if isinstance(cause, TimeoutError) or kind in {"ReadTimeout", "ConnectTimeout", "WriteTimeout", "PoolTimeout"}:
+            return f"Gemini request timed out ({API_TIMEOUT_MS // 1000}s limit). Please retry."
+        if isinstance(cause, ConnectionError) or kind in {"ConnectError", "ProxyError", "ReadError", "RemoteProtocolError"}:
+            fallback = "Gemini network connection failed. Check outbound HTTPS access on the Streamlit server."
+        cause = cause.__cause__ or cause.__context__
+    return fallback
 
 
 @contextmanager
@@ -40,6 +68,7 @@ def connection(api_key: str):
             403: "Gemini access denied. Check API access privately.",
             404: "The configured Gemini model was not found.",
             429: "Gemini quota or rate limit reached. Retry later or review quota privately.",
+            503: "Gemini is temporarily unavailable. Try again in a few minutes.",
         }
         raise GeminiCheckError(
             messages.get(exc.code, "Gemini service error. Retry later.")
@@ -47,8 +76,8 @@ def connection(api_key: str):
         ) from None
     except ValidationError:
         raise GeminiCheckError("Invalid structured response. Check your input and retry.") from None
-    except Exception:
-        raise GeminiCheckError("Gemini connection failed. Check network access and retry.") from None
+    except Exception as exc:
+        raise GeminiCheckError(_diagnostic(exc)) from None
 
 
 def generate[T: BaseModel](api_key: str, system: str, schema: type[T],
@@ -57,17 +86,24 @@ def generate[T: BaseModel](api_key: str, system: str, schema: type[T],
     if image is not None:
         parts.append(types.Part.from_bytes(data=image, mime_type="image/jpeg"))
     with connection(api_key) as client:
-        response = client.models.generate_content(
-            model=GEMINI_MODEL,
-            contents=parts,
-            config=types.GenerateContentConfig(
-                system_instruction=system,
-                response_mime_type="application/json",
-                response_json_schema=schema.model_json_schema(),
-                max_output_tokens=5000,
-                automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
-            ),
+        config = types.GenerateContentConfig(
+            system_instruction=system,
+            response_mime_type="application/json",
+            response_json_schema=schema.model_json_schema(),
+            max_output_tokens=5000,
+            automatic_function_calling=types.AutomaticFunctionCallingConfig(disable=True),
         )
+
+        def request():
+            return client.models.generate_content(model=GEMINI_MODEL, contents=parts, config=config)
+
+        try:
+            response = request()
+        except errors.ServerError as exc:
+            if exc.code != 503:
+                raise
+            time.sleep(2)
+            response = request()
         return schema.model_validate_json(response.text or "")
 
 

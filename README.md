@@ -87,7 +87,7 @@ index is cached. Restart the server after editing the JSON.
 
 ```text
 streamlit_app.py               Streamlit entry point
-.streamlit/config.toml         Navy theme and server settings
+.streamlit/config.toml         Dark violet theme and server settings
 data/knowledge_base.json       Curated guidance and provenance
 job_detector/
   config.py, samples.py        Model settings and fictional inputs
@@ -99,7 +99,7 @@ job_detector/
   services/prompts.py          Fixed instructions per task
   workflows/risk.py            Indicator checks, deductions and risk policy
   workflows/analyze.py         Consent, evidence checks and CV authorization
-  ui/                          home.py, results.py and static header.html
+  ui/                          home.py, results.py, header.html and shield.svg
 scripts/                       Local startup and opt-in API checks
 tests/                         File, workflow, UI and Gemini tests
 AGENTS.md                      Implementation and privacy requirements
@@ -130,8 +130,11 @@ development and Week 3 retrieval-augmented generation.
   text. No scraping, automatic investigation or code execution is provided.
 - The default model is `gemini-3.5-flash-lite`. A pasted job uses one generation,
   a screenshot uses two and a CV comparison uses one. Each generation has a
-  30-second timeout and a single attempt. No automatic fallback consumes extra
-  quota. A failed or invalid job response keeps CV access locked. Review input
+  30-second timeout per attempt. Analysis retries HTTP 503 once after two seconds.
+  Run Streamlit in an environment with outbound HTTPS access to Gemini.
+  Windows socket error 10013 indicates a local permission denial. Check the
+  server process permissions before changing API credentials.
+  A failed or invalid job response keeps CV access locked. Review input
   or retry later if the provider is unavailable.
 - English text works best. OCR errors, vocabulary mismatch and model variability
   can affect results. The application cannot detect every scam.
@@ -154,11 +157,12 @@ checks the software internship and conditionally compares the sample CV.
 .\.venv\Scripts\python.exe -m scripts.check_mvp
 ```
 
-## Deployment preparation
+## Streamlit Community Cloud
 
-The GitHub push and deployment await owner approval. Include the public
-Streamlit config and knowledge base. Never commit the local secrets file or
-virtual environment. After approval, select the repository, branch `main` and
+[Open Job Detector AI](https://job-detector-ai.streamlit.app).
+Keep the public Streamlit config, shield asset and knowledge base in Git.
+Never commit the local secrets file or virtual environment.
+Use the repository `tahashk7222/job-detector-ai`, branch `main` and
 entry point `streamlit_app.py` in Community Cloud. Use Advanced settings to
 select Python 3.14 and set `GEMINI_API_KEY` privately. See the
 [Community Cloud deployment guide](https://docs.streamlit.io/deploy/streamlit-community-cloud/deploy-your-app/deploy).

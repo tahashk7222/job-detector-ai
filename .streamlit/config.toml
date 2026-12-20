@@ -1,16 +1,17 @@
 [theme]
 base = "dark"
-primaryColor = "#3579ed"
-backgroundColor = "#071121"
-secondaryBackgroundColor = "#12233d"
-textColor = "#edf4ff"
-borderColor = "#284261"
+primaryColor = "#7765ee"
+backgroundColor = "#0d0e13"
+secondaryBackgroundColor = "#1d1e28"
+textColor = "#f4f4fa"
+borderColor = "#32333f"
 baseRadius = "medium"
 
 [server]
 maxUploadSize = 5
 
 [client]
+toolbarMode = "minimal"
 showErrorDetails = "none"
 
 [browser]

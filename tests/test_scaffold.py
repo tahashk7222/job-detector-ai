@@ -1,6 +1,8 @@
 """Offline safety and render checks; never consume Gemini quota."""
 
 from pathlib import Path
+import socket
+import ssl
 from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
@@ -10,7 +12,7 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from job_detector.models.health import ConnectivityResponse
-from job_detector.services.gemini import GeminiCheckError, check_connectivity
+from job_detector.services.gemini import GeminiCheckError, check_connectivity, generate
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -49,6 +51,34 @@ def test_raw_errors_are_not_exposed():
             check_connectivity("fake-test-key")
     assert "sensitive-provider-body" not in str(result.value)
     assert "fake-test-key" not in str(result.value)
+
+
+@pytest.mark.parametrize("cause, label", [
+    (PermissionError("private details"), "outbound HTTPS permissions"),
+    (socket.gaierror("private details"), "DNS"),
+    (ssl.SSLError("private details"), "TLS"),
+    (TimeoutError("private details"), "timed out"),
+])
+def test_nested_transport_failures_are_distinguished_without_leaks(cause, label):
+    wrapped = RuntimeError("private details")
+    wrapped.__cause__ = cause
+    with patch("google.genai.Client", side_effect=wrapped):
+        with pytest.raises(GeminiCheckError) as result:
+            check_connectivity("fake-test-key")
+    assert label in str(result.value)
+    assert "private details" not in str(result.value)
+
+
+@pytest.mark.parametrize("code, attempts", [(503, 2), (429, 1), (403, 1)])
+def test_generation_retry_is_bounded_and_skips_quota_and_auth(code, attempts):
+    error_type = errors.ServerError if code == 503 else errors.ClientError
+    error = error_type(code, {"error": {"code": code, "message": "private details"}})
+    with patch("google.genai.Client") as factory, patch("job_detector.services.gemini.time.sleep"):
+        call = factory.return_value.__enter__.return_value.models.generate_content
+        call.side_effect = error
+        with pytest.raises(GeminiCheckError, match=f"HTTP {code}"):
+            generate("fake", "diagnostic", ConnectivityResponse, {})
+        assert call.call_count == attempts
 
 
 @pytest.mark.parametrize("code", [403, 429, 503])

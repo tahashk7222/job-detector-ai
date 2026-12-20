@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 510 210" fill="none">
+  <defs>
+    <radialGradient id="halo">
+      <stop stop-color="#8974ff" stop-opacity=".38"/>
+      <stop offset="1" stop-color="#6856ce" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="edge" x2=".65" y2="1">
+      <stop stop-color="#ede9ff"/><stop offset=".48" stop-color="#9685ff"/><stop offset="1" stop-color="#6654e4"/>
+    </linearGradient>
+    <linearGradient id="glass" x2=".3" y2="1">
+      <stop stop-color="#8170fa"/><stop offset=".6" stop-color="#4839a2"/><stop offset="1" stop-color="#292359"/>
+    </linearGradient>
+    <path id="shape" d="M0-66Q23-50 55-46V-8Q55 40 0 69Q-55 40-55-8V-46Q-23-50 0-66Z"/>
+    <g id="wire">
+      <path stroke="#776ac4" opacity=".55" d="M-78-27H-136L-167-58H-240M-82-6H-184L-202-24H-296M-75 20H-159L-205 66H-264M-62 46H-112L-148 82H-226"/>
+      <g fill="#9484fa"><circle cx="-167" cy="-58" r="2.6"/><circle cx="-126" cy="-6" r="2"/><circle cx="-205" cy="66" r="2.4"/><circle cx="-112" cy="46" r="2.5"/></g>
+    </g>
+  </defs>
+  <g transform="translate(312 104)">
+    <ellipse rx="220" ry="160" fill="url(#halo)"/>
+    <use xlink:href="#wire"/><use xlink:href="#wire" transform="scale(-1 1)"/>
+    <g stroke="#a299ff">
+      <circle r="148" opacity=".12"/><circle r="117" opacity=".16"/>
+      <circle r="99" opacity=".55" stroke-dasharray="1 6" stroke-width="4"/>
+      <circle r="84" opacity=".34"/>
+      <path d="M-83-13A84 84 0 0 1-42-73M83 13A84 84 0 0 1 42 73" stroke-width="2"/>
+    </g>
+    <g fill="#d4ccff"><circle cx="-83" cy="-13" r="3"/><circle cx="83" cy="13" r="3"/></g>
+    <use xlink:href="#shape" transform="scale(1.09)" fill="#332c6d" stroke="#9281ff" stroke-opacity=".4"/>
+    <use xlink:href="#shape" fill="url(#glass)" stroke="url(#edge)" stroke-width="3"/>
+    <path d="M0-64Q23-48 53-44V-8Q53 39 0 67Z" fill="#150d52" opacity=".34"/>
+    <use xlink:href="#shape" transform="scale(.88)" stroke="#d3ccff" stroke-opacity=".52"/>
+    <path d="M-21-3L-6 12L23-18" stroke="#f7f5ff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

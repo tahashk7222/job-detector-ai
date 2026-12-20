@@ -13,7 +13,8 @@
 - Windows / VS Code Insiders / Python 3.14.2; use the existing
   `.venv\Scripts\python.exe` for every Python, pip, pytest, and Streamlit command.
 - Do not install or upgrade dependencies without explicit user approval.
-- No GitHub pushes or deployment yet. Do not commit credentials.
+- Push to main only with owner approval. Community Cloud deploys from main.
+  Do not commit credentials.
 - Allowed stack: Python, Streamlit, google-genai, scikit-learn TF-IDF and cosine
   similarity, JSON, pypdf, Pillow, Pydantic, Pytest, GitHub, Community Cloud.
 - Do not introduce LangChain, Docker, React, databases, authentication,
